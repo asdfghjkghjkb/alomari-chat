@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body { background: #0c0c0c; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: Arial; color: white; direction: rtl; overflow: hidden; }
+        .container { background: #000; border: 2px solid #D4AF37; border-radius: 20px; width: 95%; height: 95vh; display: flex; flex-direction: column; position: relative; max-width: 400px; overflow: hidden; }
+        
+        /* شاشات التطبيق */
+        .page { display: none; height: 100%; flex-direction: column; }
+        .active { display: flex; }
+
+        /* الهيدر */
+        .header { background: #111; padding: 15px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
+
+        /* قائمة البحث والجهات */
+        #contactsList { flex-grow: 1; overflow-y: auto; padding: 10px; }
+        .contact-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid #222; cursor: pointer; }
+        .search-area { padding: 10px; background: #1a1a1a; display: flex; gap: 5px; }
+
+        /* الحالات */
+        .status-circle { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #4CAF50; padding: 2px; }
+
+        /* شريط التنقل السفلي */
+        .nav-bar { display: flex; justify-content: space-around; background: #111; padding: 12px; border-top: 1px solid #333; }
+        .nav-item { cursor: pointer; font-size: 12px; color: #888; text-align: center; }
+        .nav-active { color: #D4AF37; font-weight: bold; }
+
+        /* الدردشة */
+        #chatBox { flex-grow: 1; overflow-y: auto; background: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-size: cover; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px; border-radius: 12px; max-width: 80%; font-size: 14px; }
+        .sent { background: #056162; align-self: flex-start; }
+        .received { background: #262d31; align-self: flex-end; color: #D4AF37; }
+        
+        input { background: #1a1a1a; border: 1px solid #444; color: white; padding: 10px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="loginPage" class="page active">
+        <div style="padding-top: 50px; text-align: center;">
+            <h2 style="color:#D4AF37">واتس العومري 👑</h2>
+            <input type="text" id="userName" placeholder="اكتب اسمك للدخول" style="width: 80%;">
+            <button onclick="goPage('contactsPage')" style="background:#D4AF37; padding:12px 40px; border:none; border-radius:8px; margin-top:20px; font-weight:bold;">دخول آمن</button>
+        </div>
+    </div>
+
+    <div id="contactsPage" class="page">
+        <div class="header"><span>واتس العومري - الجهات</span></div>
+        <div class="search-area">
+            <input type="text" id="codeSearch" placeholder="ابحث بكود الصديق..." style="flex-grow:1;">
+            <button onclick="searchByCode()" style="background:#D4AF37; border:none; border-radius:5px; padding:0 10px;">🔍</button>
+        </div>
+        <div id="contactsList">
+            <div class="contact-item" onclick="openChat('حمزة ابن عمه')">
+                <div style="width:40px; height:40px; background:#333; border-radius:50%; display:flex; justify-content:center; align-items:center; border:1px solid #D4AF37">👤</div>
+                <div>حمزة (ابن عمه)</div>
+            </div>
+            <div class="contact-item" onclick="openChat('أمجد ابن عمه')">
+                <div style="width:40px; height:40px; background:#333; border-radius:50%; display:flex; justify-content:center; align-items:center; border:1px solid #D4AF37">👤</div>
+                <div>أمجد (ابن عمه)</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statusPage" class="page">
+        <div class="header"><span>الحالات</span></div>
+        <div style="padding: 20px; display: flex; gap: 15px;">
+            <div style="text-align: center;">
+                <div class="status-circle"><img src="https://via.placeholder.com/60" style="border-radius:50%"></div>
+                <p style="font-size:10px; margin-top:5px;">حالتي</p>
+            </div>
+        </div>
+        <div style="text-align: center; color: #666; margin-top: 50px;">لا توجد تحديثات جديدة</div>
+    </div>
+
+    <div id="chatPage" class="page">
+        <div class="header">
+            <button onclick="goPage('contactsPage')" style="background:none; border:none; color:#D4AF37;">🔙</button>
+            <span id="chatTitle">الدردشة</span>
+            <button onclick="alert('جارٍ بدء الفيديو...')" style="background:none; border:none;">📹</button>
+        </div>
+        <div id="chatBox"></div>
+        <div class="search-area">
+            <input type="text" id="msgInput" placeholder="اكتب رسالة..." style="flex-grow:1;">
+            <button onclick="sendMsg()" style="background:none; border:none; font-size:20px;">🚀</button>
+        </div>
+    </div>
+
+    <div id="nav" class="nav-bar" style="display:none;">
+        <div class="nav-item nav-active" onclick="goPage('contactsPage')">👥 الجهات</div>
+        <div class="nav-item" onclick="goPage('statusPage')">📸 الحالات</div>
+        <div class="nav-item" onclick="alert('كودك الخاص: #OMARI_1')">⚙️ كودي</div>
+    </div>
+
+</div>
+
+<script>
+    function goPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('nav').style.display = (pageId === 'loginPage' || pageId === 'chatPage') ? 'none' : 'flex';
+        
+        // تحديث حالة الأزرار في الشريط السفلي
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('nav-active'));
+        if(pageId === 'contactsPage') document.querySelectorAll('.nav-item')[0].classList.add('nav-active');
+        if(pageId === 'statusPage') document.querySelectorAll('.nav-item')[1].classList.add('nav-active');
+    }
+
+    function searchByCode() {
+        let code = document.getElementById('codeSearch').value;
+        if(code === "777" || code === "888") {
+            alert("تم العثور على الصديق!");
+            openChat(code === "777" ? "أمجد" : "حمزة");
+        } else {
+            alert("هذا الكود غير مسجل!");
+        }
+    }
+
+    function openChat(name) {
+        document.getElementById('chatTitle').innerText = name;
+        document.getElementById('chatBox').innerHTML = `<div class="msg received">أهلاً بك في دردشة ${name} الخاصة</div>`;
+        goPage('chatPage');
+    }
+
+    function sendMsg() {
+        let txt = document.getElementById('msgInput').value;
+        if(!txt) return;
+        document.getElementById('chatBox').innerHTML += `<div class="msg sent">${txt}</div>`;
+        document.getElementById('msgInput').value = "";
+        document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+    }
+</script>
+
+</body>
+</html>
