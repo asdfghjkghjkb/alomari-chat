@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body { background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: Arial; color: white; direction: rtl; overflow: hidden; }
+        .container { background: #000; border: 1px solid #333; width: 100%; height: 100vh; display: flex; flex-direction: column; position: relative; }
+        .page { display: none; height: 100%; flex-direction: column; overflow-y: auto; padding-bottom: 70px; }
+        .active { display: flex; }
+        .header { padding: 15px; font-size: 20px; font-weight: bold; border-bottom: 1px solid #222; background: #000; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; }
+        .nav-bar { display: flex; justify-content: space-around; background: #111; padding: 10px 0; border-top: 1px solid #222; position: absolute; bottom: 0; width: 100%; z-index: 20; }
+        .nav-item { cursor: pointer; font-size: 11px; color: #888; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+        .nav-active { color: #D4AF37; }
+        .nav-icon { font-size: 22px; }
+        .item { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid #111; cursor: pointer; }
+        .avatar { width: 50px; height: 50px; background: #333; border-radius: 50%; border: 1px solid #444; }
+        #chatBox { flex-grow: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #080808; }
+        .msg { padding: 10px; border-radius: 12px; max-width: 80%; font-size: 14px; }
+        .sent { background: #056162; align-self: flex-start; }
+        .received { background: #262d31; align-self: flex-end; color: #D4AF37; }
+        .search-bar { background: #111; padding: 10px; display: flex; gap: 5px; }
+        .search-bar input { flex-grow: 1; background: #222; border: none; color: white; padding: 10px; border-radius: 10px; }
+    </style>
+</head>
+<body onload="loadLocalData()">
+
+<div class="container">
+    <div id="chatsPage" class="page active">
+        <div class="header">واتس العومري 👑</div>
+        <div class="search-bar">
+            <input type="text" id="friendCode" placeholder="ابحث بكود الصديق (مثلاً 777)">
+            <button onclick="searchByCode()" style="background:#D4AF37; border:none; border-radius:10px; padding:0 10px;">🔍</button>
+        </div>
+        <div id="contactsList">
+            <div class="item" onclick="openChat('حمزة (ابن عمه)')">
+                <div class="avatar"></div>
+                <div><div>حمزة (ابن عمه)</div><small style="color:#4CAF50">متصل (محلي)</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatInterface" class="page">
+        <div class="header">
+            <button onclick="showPage('chatsPage')" style="background:none; border:none; color:#D4AF37; font-size:20px;">🔙</button>
+            <span id="chattingWith">المحادثة</span>
+            <span></span>
+        </div>
+        <div id="chatBox"></div>
+        <div style="padding:10px; background:#111; display:flex; gap:10px;">
+            <input type="text" id="msgInp" placeholder="اكتب رسالة..." style="flex-grow:1; background:#222; border:none; color:white; padding:10px; border-radius:20px;">
+            <button onclick="sendMessage()" style="background:none; border:none; font-size:24px;">🚀</button>
+        </div>
+    </div>
+
+    <div class="nav-bar" id="mainNav">
+        <div class="nav-item" onclick="alert('الحالات تعمل محلياً')"><span class="nav-icon">⭕</span><span>التحديثات</span></div>
+        <div class="nav-item nav-active" onclick="showPage('chatsPage')"><span class="nav-icon">💬</span><span>الدردشات</span></div>
+        <div class="nav-item" onclick="showPage('profilePage')"><span class="nav-icon">⚙️</span><span>إعداداتك</span></div>
+    </div>
+
+    <div id="profilePage" class="page">
+        <div class="header">الملف الشخصي</div>
+        <div style="text-align:center; margin-top:30px;">
+            <div class="avatar" style="width:100px; height:100px; margin:auto;"></div>
+            <h2 id="myDisplayName">عبدالرحمن</h2>
+            <div style="background:#1a1a1a; margin:20px; padding:20px; border:1px dashed #D4AF37; border-radius:15px;">
+                <p style="color:#888;">كودك لإرساله للأصدقاء:</p>
+                <h1 style="color:#D4AF37;">#OMARI_2026</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentFriend = "";
+
+    // البحث بالكود (يعمل بدون نت لأنه يبحث في قائمة مبرمجة مسبقاً)
+    function searchByCode() {
+        let code = document.getElementById('friendCode').value;
+        if(code === "777") openChat("حمزة (ابن عمه)");
+        else if(code === "888") openChat("أمجد (ابن عمه)");
+        else alert("هذا الكود غير محفوظ في ذاكرة التطبيق!");
+    }
+
+    function openChat(name) {
+        currentFriend = name;
+        document.getElementById('chattingWith').innerText = name;
+        showPage('chatInterface');
+        loadMessages(); // تحميل الرسائل القديمة من الذاكرة
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('mainNav').style.display = (id === 'chatInterface') ? 'none' : 'flex';
+    }
+
+    // إرسال وحفظ الرسالة في ذاكرة المتصفح (Offline Storage)
+    function sendMessage() {
+        let text = document.getElementById('msgInp').value;
+        if(!text) return;
+
+        let msgObj = { text: text, sender: 'me', time: new Date().toLocaleTimeString() };
+        
+        // حفظ في المصفوفة
+        let messages = JSON.parse(localStorage.getItem(currentFriend) || "[]");
+        messages.push(msgObj);
+        localStorage.setItem(currentFriend, JSON.stringify(messages));
+
+        document.getElementById('msgInp').value = "";
+        displayMessage(msgObj);
+    }
+
+    function loadMessages() {
+        let box = document.getElementById('chatBox');
+        box.innerHTML = "";
+        let messages = JSON.parse(localStorage.getItem(currentFriend) || "[]");
+        messages.forEach(displayMessage);
+    }
+
+    function displayMessage(msg) {
+        let box = document.getElementById('chatBox');
+        let div = document.createElement('div');
+        div.className = "msg " + (msg.sender === 'me' ? 'sent' : 'received');
+        div.innerText = msg.text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
